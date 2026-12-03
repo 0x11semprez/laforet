@@ -37,14 +37,15 @@ void AudioPluginAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                                              juce::MidiBuffer& midiMessages)
 {
     juce::ignoreUnused(midiMessages);
-    float gain = apvts.getRawParameterValue("gain")->load();
+    juce::SmoothedValue<float> gain = apvts.getRawParameterValue("gain")->load();
 
     auto totalNumInputChannels = getTotalNumInputChannels();
 
     for (int channel = 0; channel < totalNumInputChannels; channel++) {
         for (int sample = 0; sample < buffer.getNumSamples(); sample++) {
             auto* channelData = buffer.getWritePointer(channel, sample);
-            *channelData *= gain;
+            float smoothGain = gain.getNextValue();
+            *channelData *= smoothGain;
         }
     }
 }
@@ -81,7 +82,6 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
     return new AudioPluginAudioProcessor();
 }
 
-// Shitty funcitons
 const juce::String AudioPluginAudioProcessor::getName() const
 {
     return JucePlugin_Name;
