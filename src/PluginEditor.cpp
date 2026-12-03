@@ -1,6 +1,5 @@
 #include "PluginEditor.h"
 
-#include "PluginProcessor.cpp"
 #include "PluginProcessor.h"
 
 AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor(AudioPluginAudioProcessor& p)

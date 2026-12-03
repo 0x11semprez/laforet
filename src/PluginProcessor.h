@@ -15,7 +15,7 @@ class AudioPluginAudioProcessor final : public juce::AudioProcessor {
 
     bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
 
-    void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages);
     using AudioProcessor::processBlock;
 
     //==============================================================================

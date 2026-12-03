@@ -36,23 +36,15 @@ void AudioPluginAudioProcessor::releaseResources() {}
 void AudioPluginAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                                              juce::MidiBuffer& midiMessages)
 {
-    float gain = apvts.getRawParameterValue("gain")->load();
     juce::ignoreUnused(midiMessages);
+    float gain = apvts.getRawParameterValue("gain")->load();
 
-    juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels = getTotalNumInputChannels();
-    auto totalNumOutputChannels = getTotalNumOutputChannels();
 
-    for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
-        buffer.clear(i, 0, buffer.getNumSamples());
-
-    for (int channel = 0; channel < totalNumInputChannels; ++channel) {
-        int maxSamples = buffer.getNumSamples();
-        auto* channelData = buffer.getWritePointer(channel, 0);
-        while (maxSamples > 0) {
+    for (int channel = 0; channel < totalNumInputChannels; channel++) {
+        for (int sample = 0; sample < buffer.getNumSamples(); sample++) {
+            auto* channelData = buffer.getWritePointer(channel, sample);
             *channelData *= gain;
-            channelData++;
-            maxSamples--;
         }
     }
 }
