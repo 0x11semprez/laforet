@@ -1,6 +1,9 @@
 # Prerequisites
 *.d
 
+# CI env
+.env
+
 # Compiled Object files
 *.slo
 *.lo

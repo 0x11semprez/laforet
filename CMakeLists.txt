@@ -1,54 +1,109 @@
-cmake_minimum_required(VERSION 3.22)
-project(laforet VERSION 0.0.1)
+cmake_minimum_required(VERSION 3.25)
 
-# Generate compile_commands.json so clangd knows the JUCE include paths and flags.
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" CURRENT_VERSION)
+string(STRIP "${CURRENT_VERSION}" CURRENT_VERSION)
 
-find_package(JUCE CONFIG REQUIRED)
+set(PROJECT_NAME "laforet")
+set(PRODUCT_NAME "laforet")
+set(COMPANY_NAME "semprez")
+set(BUNDLE_ID "com.semprez.laforet")
+set(FORMATS AU VST3 Standalone)
 
-juce_add_plugin(laforet
-    PLUGIN_MANUFACTURER_CODE SMPZ
-    PLUGIN_CODE Lfrt
-    FORMATS AU VST3 Standalone
-    PRODUCT_NAME "laforet"
-    NEEDS_WEB_BROWSER FALSE
-    NEEDS_CURL FALSE
-)
+project(${PROJECT_NAME} VERSION ${CURRENT_VERSION})
 
-
-target_sources(laforet
-    PRIVATE
-        src/PluginEditor.cpp
-        src/PluginProcessor.cpp)
-
-
-target_compile_definitions(laforet
-    PUBLIC
-        JUCE_VST3_CAN_REPLACE_VST2=0
-)
-
-
-target_link_libraries(laforet
-    PRIVATE
-        juce::juce_audio_utils
-    PUBLIC
-        juce::juce_recommended_config_flags
-        juce::juce_recommended_lto_flags
-        juce::juce_recommended_warning_flags)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(FetchContent)
 
-fetchcontent_declare(
-  Catch2
-  GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-  GIT_TAG        v3.8.1
+FetchContent_Declare(
+    JUCE
+    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_TAG 9.0.6
+    GIT_SHALLOW TRUE
 )
+FetchContent_MakeAvailable(JUCE)
 
-fetchcontent_makeavailable(Catch2)
+FetchContent_Declare(
+    Catch2
+    GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+    GIT_TAG v3.8.1
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(Catch2)
 
-add_executable(tests ./tests/src/informationTests.cpp)
-target_link_libraries(tests
-    PRIVATE
-        Catch2::Catch2WithMain
-        laforet
-        juce::juce_audio_utils)
+juce_add_plugin("${PROJECT_NAME}"
+    COMPANY_NAME "${COMPANY_NAME}"
+    BUNDLE_ID "${BUNDLE_ID}"
+    COPY_PLUGIN_AFTER_BUILD TRUE
+    PLUGIN_MANUFACTURER_CODE SMPZ
+    PLUGIN_CODE Lfrt
+    FORMATS ${FORMATS}
+    PRODUCT_NAME "${PRODUCT_NAME}"
+    NEEDS_WEB_BROWSER FALSE
+    NEEDS_CURL FALSE)
+
+add_library(SharedCode INTERFACE)
+
+file(GLOB_RECURSE EngineFiles CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine/*.h")
+file(GLOB_RECURSE GUIFiles CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/gui/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/gui/*.h")
+file(GLOB_RECURSE ProcessFiles CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess/*.h")
+
+target_sources(SharedCode INTERFACE
+    ${EngineFiles}
+    ${GUIFiles}
+    ${ProcessFiles})
+
+target_compile_definitions(SharedCode
+    INTERFACE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
+    VERSION="${CURRENT_VERSION}"
+    PRODUCT_NAME_WITHOUT_VERSION="laforet")
+
+target_include_directories(SharedCode
+    INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/gui
+    ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
+
+target_link_libraries(SharedCode
+    INTERFACE
+    juce_audio_utils
+    juce_audio_processors
+    juce_dsp
+    juce_gui_basics
+    juce_gui_extra
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags)
+
+target_link_libraries("${PROJECT_NAME}" PRIVATE SharedCode)
+
+enable_testing()
+
+add_executable(Tests tests/src/informationTests.cpp)
+target_link_libraries(Tests PRIVATE Catch2::Catch2WithMain SharedCode "${PROJECT_NAME}")
+
+include(CTest)
+include(Catch)
+catch_discover_tests(Tests)
+
+add_executable(Benchmarks benchmarks/PluginBenchmark.cpp)
+target_link_libraries(Benchmarks PRIVATE Catch2::Catch2WithMain SharedCode "${PROJECT_NAME}")
+catch_discover_tests(Benchmarks)
+
+set(ENV_FILE "${CMAKE_CURRENT_SOURCE_DIR}/.env")
+file(WRITE "${ENV_FILE}" "PROJECT_NAME=${PROJECT_NAME}\n")
+file(APPEND "${ENV_FILE}" "PRODUCT_NAME=${PRODUCT_NAME}\n")
+file(APPEND "${ENV_FILE}" "VERSION=${CURRENT_VERSION}\n")
+file(APPEND "${ENV_FILE}" "BUNDLE_ID=${BUNDLE_ID}\n")
