@@ -2,9 +2,13 @@
 
 #include "PluginProcessor.h"
 
-TEST_CASE("Here is for testing the name", "[metadata]")
+TEST_CASE("Testing metadatas", "[metadatas]")
 {
     std::unique_ptr<AudioPluginAudioProcessor> testPlugin =
         std::make_unique<AudioPluginAudioProcessor>();
     REQUIRE(testPlugin->getName() == "laforet");
+    REQUIRE(testPlugin->acceptsMidi() == false);
+    REQUIRE(testPlugin->producesMidi() == false);
+    REQUIRE(testPlugin->isMidiEffect() == false);
+    REQUIRE(testPlugin->hasEditor() == true);
 }
