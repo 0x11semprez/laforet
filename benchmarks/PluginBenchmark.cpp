@@ -1,29 +1,55 @@
 #include <catch2/benchmark/catch_benchmark.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <vector>
 
 #include "PluginProcessor.h"
 
 TEST_CASE("laforet processBlock benchmark", "[benchmark]")
 {
-    AudioPluginAudioProcessor processor1;
-    AudioPluginAudioProcessor processor2;
-    processor1.prepareToPlay(44100.0, 512);
-    processor2.prepareToPlay(44100.0, 456);
-
-    juce::AudioBuffer<float> buffer1(2, 512);
+    AudioPluginAudioProcessor processor;
     juce::MidiBuffer midi;
 
-    juce::AudioBuffer<float> buffer2(2, 456);
+    double sampleRate = 44000;
+    std::vector<int> number{64, 128, 256, 512, 1024};
+
+    juce::AudioBuffer<float> buffer1(2, 64);
+    juce::AudioBuffer<float> buffer2(2, 128);
+    juce::AudioBuffer<float> buffer3(2, 256);
+    juce::AudioBuffer<float> buffer4(2, 512);
+    juce::AudioBuffer<float> buffer5(2, 1024);
+
+    BENCHMARK("processBlock 1024 samples")
+    {
+        processor.prepareToPlay(sampleRate, 1024);
+        processor.processBlock(buffer5, midi);
+        return buffer5.getSample(0, 0);
+    };
 
     BENCHMARK("processBlock 512 samples")
     {
-        processor1.processBlock(buffer1, midi);
-        return buffer1.getSample(0, 0);
+        processor.prepareToPlay(sampleRate, 512);
+        processor.processBlock(buffer4, midi);
+        return buffer4.getSample(0, 0);
     };
 
-    BENCHMARK("processBlock 456 samples")
+    BENCHMARK("processBlock 256 samples")
     {
-        processor2.processBlock(buffer2, midi);
+        processor.prepareToPlay(sampleRate, 256);
+        processor.processBlock(buffer3, midi);
+        return buffer3.getSample(0, 0);
+    };
+
+    BENCHMARK("processBlock 128 samples")
+    {
+        processor.prepareToPlay(sampleRate, 128);
+        processor.processBlock(buffer2, midi);
         return buffer2.getSample(0, 0);
+    };
+
+    BENCHMARK("processBlock 64 samples")
+    {
+        processor.prepareToPlay(sampleRate, 64);
+        processor.processBlock(buffer1, midi);
+        return buffer1.getSample(0, 0);
     };
 }
