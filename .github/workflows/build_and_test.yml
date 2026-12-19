@@ -37,7 +37,7 @@ jobs:
             pluginval-binary: pluginval.app/Contents/MacOS/pluginval
           - name: Windows
             os: windows-latest
-            extra-flags: -G Ninja
+            extra-flags: -G Ninja -DWEBVIEW2_PACKAGE_DIR=webview2/Microsoft.Web.WebView2.1.0.2792.45
             pluginval-binary: ./pluginval.exe
 
     steps:
@@ -53,12 +53,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libasound2-dev libx11-dev libxi-dev libxinerama-dev \
             libxext-dev libfreetype6-dev libwebkit2gtk-4.1-dev libglu1-mesa-dev \
-            xvfb ninja-build
+            libgtk-3-dev xvfb ninja-build
           sudo /usr/bin/Xvfb $DISPLAY &
 
       - name: Install Ninja (Windows)
         if: runner.os == 'Windows'
         run: choco install ninja
+
+      - name: Install WebView2 SDK (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          nuget install Microsoft.Web.WebView2 -Version 1.0.2792.45 -OutputDirectory "${{ github.workspace }}/webview2"
 
       - name: Install macOS deps
         if: runner.os == 'macOS'

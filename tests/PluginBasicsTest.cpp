@@ -38,3 +38,30 @@ TEST_CASE("laforet processor saves and restores state", "[basics]") {
 
     REQUIRE(processor2.apvts.getParameter("gain")->getValue() == Catch::Approx(0.5f));
 }
+
+TEST_CASE("getNumPrograms returns 1", "[basics]") {
+    laforetProcessor processor;
+    REQUIRE(processor.getNumPrograms() == 1);
+}
+
+TEST_CASE("getCurrentProgram returns 0", "[basics]") {
+    laforetProcessor processor;
+    REQUIRE(processor.getCurrentProgram() == 0);
+}
+
+TEST_CASE("gain parameter exists in apvts", "[parameter]") {
+    laforetProcessor processor;
+    auto* param = processor.apvts.getParameter("gain");
+    REQUIRE(param != nullptr);
+}
+
+TEST_CASE("gain parameter range is -60 to 20 with default 0", "[parameter]") {
+    laforetProcessor processor;
+    auto* param = dynamic_cast<juce::AudioParameterFloat*>(processor.apvts.getParameter("gain"));
+    REQUIRE(param != nullptr);
+
+    auto range = param->getNormalisableRange();
+    REQUIRE(range.start == Catch::Approx(-60.0f));
+    REQUIRE(range.end == Catch::Approx(20.0f));
+    REQUIRE(param->getDefault() == Catch::Approx(param->convertTo0to1(0.0f)));
+}

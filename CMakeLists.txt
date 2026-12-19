@@ -33,6 +33,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(Catch2)
 
+
 juce_add_plugin("${PROJECT_NAME}"
     COMPANY_NAME "${COMPANY_NAME}"
     BUNDLE_ID "${BUNDLE_ID}"
@@ -77,6 +78,7 @@ endif()
 target_compile_definitions(SharedCode
     INTERFACE
     JUCE_WEB_BROWSER=1
+    JUCE_USE_WIN_WEBVIEW2=1
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
