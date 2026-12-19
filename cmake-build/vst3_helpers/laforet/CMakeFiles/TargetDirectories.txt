@@ -1,3 +1,0 @@
-/home/pupp3tm4st3r/audio/laforet/cmake-build/vst3_helpers/laforet/CMakeFiles/vst3_helper.dir
-/home/pupp3tm4st3r/audio/laforet/cmake-build/vst3_helpers/laforet/CMakeFiles/edit_cache.dir
-/home/pupp3tm4st3r/audio/laforet/cmake-build/vst3_helpers/laforet/CMakeFiles/rebuild_cache.dir

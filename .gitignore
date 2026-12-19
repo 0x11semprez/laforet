@@ -1,5 +1,7 @@
 build/
 Builds/
+cmake-build/
+Testing/
 .env
 .DS_Store
 *.user

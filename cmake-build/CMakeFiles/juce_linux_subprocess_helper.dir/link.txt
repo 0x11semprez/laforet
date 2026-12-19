@@ -1,1 +1,0 @@
-/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/juce_linux_subprocess_helper.dir/link.d "CMakeFiles/juce_linux_subprocess_helper.dir/_deps/juce-src/extras/Build/CMake/juce_LinuxSubprocessHelper.cpp.o" -o bin/juce_linux_subprocess_helper  -ldl

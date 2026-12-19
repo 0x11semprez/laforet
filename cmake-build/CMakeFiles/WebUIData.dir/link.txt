@@ -1,2 +1,0 @@
-/usr/bin/ar qc libWebUIData.a CMakeFiles/WebUIData.dir/juce_binarydata_WebUIData/JuceLibraryCode/BinaryData1.cpp.o CMakeFiles/WebUIData.dir/juce_binarydata_WebUIData/JuceLibraryCode/BinaryData2.cpp.o CMakeFiles/WebUIData.dir/juce_binarydata_WebUIData/JuceLibraryCode/BinaryData3.cpp.o
-/usr/bin/ranlib libWebUIData.a

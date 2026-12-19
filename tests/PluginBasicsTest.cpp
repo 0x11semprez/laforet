@@ -1,36 +1,31 @@
-#include <catch2/catch_test_macros.hpp>
 #include "laforetProcessor.h"
+#include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("laforet processor instantiates", "[basics]")
-{
+TEST_CASE("laforet processor instantiates", "[basics]") {
     laforetProcessor processor;
     REQUIRE(processor.getName() == juce::String(JucePlugin_Name));
 }
 
-TEST_CASE("laforet processor accepts stereo", "[basics]")
-{
+TEST_CASE("laforet processor accepts stereo", "[basics]") {
     laforetProcessor processor;
     auto layout = processor.getBusesLayout();
     REQUIRE(layout.getMainInputChannelSet() == juce::AudioChannelSet::stereo());
     REQUIRE(layout.getMainOutputChannelSet() == juce::AudioChannelSet::stereo());
 }
 
-TEST_CASE("laforet processor has editor", "[basics]")
-{
+TEST_CASE("laforet processor has editor", "[basics]") {
     laforetProcessor processor;
     REQUIRE(processor.hasEditor());
 }
 
-TEST_CASE("laforet processor has gain parameter", "[basics]")
-{
+TEST_CASE("laforet processor has gain parameter", "[basics]") {
     laforetProcessor processor;
     auto* param = processor.apvts.getParameter("gain");
     REQUIRE(param != nullptr);
     REQUIRE(param->getName(50) == juce::String("Gain"));
 }
 
-TEST_CASE("laforet processor saves and restores state", "[basics]")
-{
+TEST_CASE("laforet processor saves and restores state", "[basics]") {
     laforetProcessor processor;
     processor.apvts.getParameter("gain")->setValueNotifyingHost(0.5f);
 

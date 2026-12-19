@@ -1,3 +1,0 @@
-/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/juce-subbuild/CMakeFiles/juce-populate.dir
-/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/juce-subbuild/CMakeFiles/edit_cache.dir
-/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/juce-subbuild/CMakeFiles/rebuild_cache.dir
