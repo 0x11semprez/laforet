@@ -37,7 +37,8 @@ jobs:
             pluginval-binary: pluginval.app/Contents/MacOS/pluginval
           - name: Windows
             os: windows-latest
-            extra-flags: -G Ninja -DWEBVIEW2_PACKAGE_DIR=webview2/Microsoft.Web.WebView2.1.0.2792.45
+            extra-flags: -G Ninja
+            extra-configure: -DJUCE_WEBVIEW2_PACKAGE_LOCATION=${{ github.workspace }}/webview2
             pluginval-binary: ./pluginval.exe
 
     steps:
@@ -83,7 +84,7 @@ jobs:
           npm run build
 
       - name: Configure
-        run: cmake -B ${{ env.BUILD_DIR }} -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} ${{ matrix.extra-flags }} .
+        run: cmake -B ${{ env.BUILD_DIR }} -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} ${{ matrix.extra-flags }} ${{ matrix.extra-configure }} .
 
       - name: Build
         run: cmake --build ${{ env.BUILD_DIR }} --config ${{ env.BUILD_TYPE }}
