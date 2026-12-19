@@ -35,6 +35,10 @@ static const juce::String localDevServerAddress = "http://10.0.2.2:5173/";
 static const juce::String localDevServerAddress = "http://localhost:5173/";
 #endif
 
+juce::AudioProcessorEditor* laforetProcessor::createEditor() {
+    return new laforetEditor(*this);
+}
+
 bool SinglePageBrowser::pageAboutToLoad(const juce::String& newURL)
 {
     return newURL == localDevServerAddress || newURL == getResourceProviderRoot();

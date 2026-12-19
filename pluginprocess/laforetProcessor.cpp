@@ -1,5 +1,4 @@
 #include "laforetProcessor.h"
-#include "laforetEditor.h"
 
 juce::AudioProcessorValueTreeState::ParameterLayout laforetProcessor::createParameterLayout() {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
@@ -46,9 +45,6 @@ bool laforetProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const 
     return true;
 }
 
-juce::AudioProcessorEditor* laforetProcessor::createEditor() {
-    return new laforetEditor(*this);
-}
 
 bool laforetProcessor::hasEditor() const {
     return true;

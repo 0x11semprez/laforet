@@ -103,6 +103,7 @@ target_compile_definitions(SharedCodeCore
 target_include_directories(SharedCodeCore
     INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/gui
     ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
 target_link_libraries(SharedCodeCore
     INTERFACE
