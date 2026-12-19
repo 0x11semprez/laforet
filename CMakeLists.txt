@@ -107,7 +107,6 @@ target_include_directories(SharedCodeCore
     ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
 target_link_libraries(SharedCodeCore
     INTERFACE
-    juce_audio_utils
     juce_audio_processors
     juce_dsp
     juce::juce_recommended_config_flags
