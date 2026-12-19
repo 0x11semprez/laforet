@@ -41,7 +41,7 @@ juce_add_plugin("${PROJECT_NAME}"
     PLUGIN_CODE Lfrt
     FORMATS ${FORMATS}
     PRODUCT_NAME "${PRODUCT_NAME}"
-    NEEDS_WEB_BROWSER FALSE
+    NEEDS_WEB_BROWSER TRUE
     NEEDS_CURL FALSE)
 
 add_library(SharedCode INTERFACE)
@@ -61,14 +61,28 @@ target_sources(SharedCode INTERFACE
     ${GUIFiles}
     ${ProcessFiles})
 
+# Web UI binary data
+set(WEB_UI_DIST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/gui/web/dist")
+set(HAS_WEB_UI FALSE)
+
+if(EXISTS "${WEB_UI_DIST_DIR}/index.html")
+    file(GLOB_RECURSE WebUIDistFiles CONFIGURE_DEPENDS "${WEB_UI_DIST_DIR}/*")
+    juce_add_binary_data(WebUIData
+        HEADER_NAME "WebUIData.h"
+        NAMESPACE WebUIData
+        SOURCES ${WebUIDistFiles})
+    set(HAS_WEB_UI TRUE)
+endif()
+
 target_compile_definitions(SharedCode
     INTERFACE
-    JUCE_WEB_BROWSER=0
+    JUCE_WEB_BROWSER=1
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
     VERSION="${CURRENT_VERSION}"
-    PRODUCT_NAME_WITHOUT_VERSION="laforet")
+    PRODUCT_NAME_WITHOUT_VERSION="laforet"
+    $<$<BOOL:${HAS_WEB_UI}>:HAS_WEB_UI_DATA=1>)
 
 target_include_directories(SharedCode
     INTERFACE
@@ -87,11 +101,15 @@ target_link_libraries(SharedCode
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags)
 
+if(HAS_WEB_UI)
+    target_link_libraries(SharedCode INTERFACE WebUIData)
+endif()
+
 target_link_libraries("${PROJECT_NAME}" PRIVATE SharedCode)
 
 enable_testing()
 
-add_executable(Tests tests/src/informationTests.cpp)
+add_executable(Tests tests/PluginBasicsTest.cpp)
 target_link_libraries(Tests PRIVATE Catch2::Catch2WithMain SharedCode "${PROJECT_NAME}")
 
 include(CTest)
