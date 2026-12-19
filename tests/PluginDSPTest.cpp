@@ -59,7 +59,7 @@ TEST_CASE("DSP silence in silence out", "[DSP]") {
     }
 }
 
-TEST_CASE() {
+TEST_CASE("Buffer silence stays silence after processing", "[DSP]") {
     laforetProcessor processor;
     constexpr double sampleRate = 44100.0;
     constexpr int blockSize = 512;
@@ -67,17 +67,10 @@ TEST_CASE() {
     juce::AudioBuffer<float> buffer(2, blockSize);
 
     buffer.clear();
-
     processor.prepareToPlay(sampleRate, blockSize);
 
-    for (int channel = 0; channel < buffer.getNumChannels(); ++channel) {
-        for (int sample = 0; sample < blockSize; ++sample) {
-            buffer.setSample(channel, sample, 0.0f);
-        }
-    }
-
     auto* param = processor.apvts.getParameter("gain");
-    param->setValueNotifyingHost(0.0f);
+    param->setValueNotifyingHost(1.0f);
 
     processor.processBlock(buffer, midi);
 
@@ -86,4 +79,28 @@ TEST_CASE() {
             REQUIRE(buffer.getSample(channel, sample) == 0.0f);
         }
     }
+}
+
+TEST_CASE("Mono layout supported", "[DSP]") {
+    laforetProcessor processor;
+    juce::AudioProcessor::BusesLayout mono;
+    mono.inputBuses.add(juce::AudioChannelSet::mono());
+    mono.outputBuses.add(juce::AudioChannelSet::mono());
+    REQUIRE(processor.isBusesLayoutSupported(mono));
+}
+
+TEST_CASE("Stereo layout supported", "[DSP]") {
+    laforetProcessor processor;
+    juce::AudioProcessor::BusesLayout stereo;
+    stereo.inputBuses.add(juce::AudioChannelSet::stereo());
+    stereo.outputBuses.add(juce::AudioChannelSet::stereo());
+    REQUIRE(processor.isBusesLayoutSupported(stereo));
+}
+
+TEST_CASE("Unsupported layout rejected", "[DSP]") {
+    laforetProcessor processor;
+    juce::AudioProcessor::BusesLayout surround;
+    surround.inputBuses.add(juce::AudioChannelSet::create5point1());
+    surround.outputBuses.add(juce::AudioChannelSet::create5point1());
+    REQUIRE_FALSE(processor.isBusesLayoutSupported(surround));
 }
