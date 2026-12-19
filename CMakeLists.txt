@@ -109,7 +109,7 @@ target_link_libraries("${PROJECT_NAME}" PRIVATE SharedCode)
 
 enable_testing()
 
-add_executable(Tests tests/PluginBasicsTest.cpp)
+add_executable(Tests tests/PluginBasicsTest.cpp tests/PluginDSPTest.cpp)
 target_link_libraries(Tests PRIVATE Catch2::Catch2WithMain SharedCode "${PROJECT_NAME}")
 
 include(CTest)
