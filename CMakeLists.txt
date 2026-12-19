@@ -54,64 +54,12 @@ file(GLOB_RECURSE ProcessFiles CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess/*.h")
 
-# SharedCode: full plugin code (GUI + engine + processor)
 add_library(SharedCode INTERFACE)
+
 target_sources(SharedCode INTERFACE
     ${EngineFiles}
     ${GUIFiles}
     ${ProcessFiles})
-target_compile_definitions(SharedCode
-    INTERFACE
-    JUCE_WEB_BROWSER=1
-    JUCE_USE_WIN_WEBVIEW2=1
-    JUCE_USE_CURL=0
-    JUCE_VST3_CAN_REPLACE_VST2=0
-    CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
-    VERSION="${CURRENT_VERSION}"
-    PRODUCT_NAME_WITHOUT_VERSION="laforet"
-    $<$<BOOL:${HAS_WEB_UI}>:HAS_WEB_UI_DATA=1>)
-target_include_directories(SharedCode
-    INTERFACE
-    ${CMAKE_CURRENT_SOURCE_DIR}/engine
-    ${CMAKE_CURRENT_SOURCE_DIR}/gui
-    ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
-target_link_libraries(SharedCode
-    INTERFACE
-    juce_audio_utils
-    juce_audio_processors
-    juce_dsp
-    juce_gui_basics
-    juce_gui_extra
-    juce::juce_recommended_config_flags
-    juce::juce_recommended_lto_flags
-    juce::juce_recommended_warning_flags)
-
-# SharedCodeCore: processor + engine only (no GUI, no web browser)
-add_library(SharedCodeCore INTERFACE)
-target_sources(SharedCodeCore INTERFACE
-    ${EngineFiles}
-    ${ProcessFiles})
-target_compile_definitions(SharedCodeCore
-    INTERFACE
-    JUCE_WEB_BROWSER=0
-    JUCE_USE_WIN_WEBVIEW2=0
-    JUCE_USE_CURL=0
-    JUCE_VST3_CAN_REPLACE_VST2=0
-    CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
-    VERSION="${CURRENT_VERSION}"
-    PRODUCT_NAME_WITHOUT_VERSION="laforet")
-target_include_directories(SharedCodeCore
-    INTERFACE
-    ${CMAKE_CURRENT_SOURCE_DIR}/engine
-    ${CMAKE_CURRENT_SOURCE_DIR}/gui
-    ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
-target_link_libraries(SharedCodeCore
-    INTERFACE
-    juce_audio_processors
-    juce_dsp
-    juce::juce_recommended_config_flags
-    juce::juce_recommended_lto_flags
-    juce::juce_recommended_warning_flags)
 
 # Web UI binary data
 set(WEB_UI_DIST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/gui/web/dist")
@@ -126,23 +74,59 @@ if(EXISTS "${WEB_UI_DIST_DIR}/index.html")
     set(HAS_WEB_UI TRUE)
 endif()
 
+target_compile_definitions(SharedCode
+    INTERFACE
+    JUCE_WEB_BROWSER=1
+    JUCE_USE_WIN_WEBVIEW2=1
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
+    VERSION="${CURRENT_VERSION}"
+    PRODUCT_NAME_WITHOUT_VERSION="laforet"
+    $<$<BOOL:${HAS_WEB_UI}>:HAS_WEB_UI_DATA=1>)
+
+target_include_directories(SharedCode
+    INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/gui
+    ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
+
+target_link_libraries(SharedCode
+    INTERFACE
+    juce_audio_utils
+    juce_audio_processors
+    juce_dsp
+    juce_gui_basics
+    juce_gui_extra
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags)
+
 if(HAS_WEB_UI)
     target_link_libraries(SharedCode INTERFACE WebUIData)
 endif()
 
 target_link_libraries("${PROJECT_NAME}" PRIVATE SharedCode)
 
+# Tests and benchmarks link only the plugin target (no JUCE module re-compilation)
 enable_testing()
 
+set(TEST_INCLUDES
+    ${CMAKE_CURRENT_SOURCE_DIR}/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/gui
+    ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
+
 add_executable(Tests tests/PluginBasicsTest.cpp tests/PluginDSPTest.cpp)
-target_link_libraries(Tests PRIVATE Catch2::Catch2WithMain SharedCodeCore "${PROJECT_NAME}")
+target_link_libraries(Tests PRIVATE Catch2::Catch2WithMain "${PROJECT_NAME}")
+target_include_directories(Tests PRIVATE ${TEST_INCLUDES})
 
 include(CTest)
 include(Catch)
 catch_discover_tests(Tests)
 
 add_executable(Benchmarks benchmarks/PluginBenchmark.cpp)
-target_link_libraries(Benchmarks PRIVATE Catch2::Catch2WithMain SharedCodeCore "${PROJECT_NAME}")
+target_link_libraries(Benchmarks PRIVATE Catch2::Catch2WithMain "${PROJECT_NAME}")
+target_include_directories(Benchmarks PRIVATE ${TEST_INCLUDES})
 catch_discover_tests(Benchmarks)
 
 set(ENV_FILE "${CMAKE_CURRENT_SOURCE_DIR}/.env")
