@@ -1,4 +1,5 @@
 #include "laforetProcessor.h"
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("DSP processes non-zero samples", "[DSP]") {
@@ -25,7 +26,7 @@ TEST_CASE("DSP processes non-zero samples", "[DSP]") {
 
     for (int i = 0; i < buffer.getNumChannels(); ++i) {
         for (int j = 0; j < blockSize; ++j) {
-            REQUIRE(buffer.getSample(i, j) != 0.0f);
+            REQUIRE(buffer.getSample(i, j) != Catch::Approx(0.0f));
         }
     }
 }
@@ -54,7 +55,7 @@ TEST_CASE("DSP silence in silence out", "[DSP]") {
 
     for (int channel = 0; channel < buffer.getNumChannels(); ++channel) {
         for (int sample = 0; sample < blockSize; ++sample) {
-            REQUIRE(buffer.getSample(channel, sample) == 0.0f);
+            REQUIRE(buffer.getSample(channel, sample) == Catch::Approx(0.0f));
         }
     }
 }
@@ -76,7 +77,7 @@ TEST_CASE("Buffer silence stays silence after processing", "[DSP]") {
 
     for (int channel = 0; channel < buffer.getNumChannels(); ++channel) {
         for (int sample = 0; sample < blockSize; ++sample) {
-            REQUIRE(buffer.getSample(channel, sample) == 0.0f);
+            REQUIRE(buffer.getSample(channel, sample) == Catch::Approx(0.0f));
         }
     }
 }
