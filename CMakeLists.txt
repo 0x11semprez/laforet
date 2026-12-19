@@ -103,6 +103,16 @@ target_link_libraries(SharedCode
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0)
+    pkg_check_modules(WEBKIT IMPORTED_TARGET webkit2gtk-4.1)
+    target_link_libraries(SharedCode INTERFACE PkgConfig::GTK3)
+    if(WEBKIT_FOUND)
+        target_link_libraries(SharedCode INTERFACE PkgConfig::WEBKIT)
+    endif()
+endif()
+
 if(HAS_WEB_UI)
     target_link_libraries(SharedCode INTERFACE WebUIData)
 endif()
