@@ -24,7 +24,7 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - name: Linux
@@ -38,7 +38,6 @@ jobs:
           - name: Windows
             os: windows-latest
             extra-flags: -G Ninja
-            extra-configure: -DJUCE_WEBVIEW2_PACKAGE_LOCATION=${{ github.workspace }}/webview2
             pluginval-binary: ./pluginval.exe
 
     steps:
@@ -65,6 +64,7 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           nuget install Microsoft.Web.WebView2 -Version 1.0.2792.45 -OutputDirectory "${{ github.workspace }}/webview2"
+          echo "EXTRA_CMAKE_ARGS=-DJUCE_WEBVIEW2_PACKAGE_LOCATION=${{ github.workspace }}/webview2" >> $GITHUB_ENV
 
       - name: Install macOS deps
         if: runner.os == 'macOS'
@@ -84,7 +84,7 @@ jobs:
           npm run build
 
       - name: Configure
-        run: cmake -B ${{ env.BUILD_DIR }} -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} ${{ matrix.extra-flags }} ${{ matrix.extra-configure }} .
+        run: cmake -B ${{ env.BUILD_DIR }} -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} ${{ matrix.extra-flags }} ${{ env.EXTRA_CMAKE_ARGS }} .
 
       - name: Build
         run: cmake --build ${{ env.BUILD_DIR }} --config ${{ env.BUILD_TYPE }}
