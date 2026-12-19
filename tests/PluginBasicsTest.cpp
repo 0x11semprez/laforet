@@ -63,5 +63,5 @@ TEST_CASE("gain parameter range is -60 to 20 with default 0", "[parameter]") {
     auto range = param->getNormalisableRange();
     REQUIRE(range.start == Catch::Approx(-60.0f));
     REQUIRE(range.end == Catch::Approx(20.0f));
-    REQUIRE(param->getDefault() == Catch::Approx(param->convertTo0to1(0.0f)));
+    REQUIRE(param->getDefaultValue() == Catch::Approx(param->convertTo0to1(0.0f)));
 }
