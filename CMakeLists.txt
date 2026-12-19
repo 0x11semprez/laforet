@@ -33,7 +33,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(Catch2)
 
-
 juce_add_plugin("${PROJECT_NAME}"
     COMPANY_NAME "${COMPANY_NAME}"
     BUNDLE_ID "${BUNDLE_ID}"
@@ -45,8 +44,6 @@ juce_add_plugin("${PROJECT_NAME}"
     NEEDS_WEB_BROWSER TRUE
     NEEDS_CURL FALSE)
 
-add_library(SharedCode INTERFACE)
-
 file(GLOB_RECURSE EngineFiles CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/engine/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/engine/*.h")
@@ -57,10 +54,64 @@ file(GLOB_RECURSE ProcessFiles CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess/*.h")
 
+# SharedCode: full plugin code (GUI + engine + processor)
+add_library(SharedCode INTERFACE)
 target_sources(SharedCode INTERFACE
     ${EngineFiles}
     ${GUIFiles}
     ${ProcessFiles})
+target_compile_definitions(SharedCode
+    INTERFACE
+    JUCE_WEB_BROWSER=1
+    JUCE_USE_WIN_WEBVIEW2=1
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
+    VERSION="${CURRENT_VERSION}"
+    PRODUCT_NAME_WITHOUT_VERSION="laforet"
+    $<$<BOOL:${HAS_WEB_UI}>:HAS_WEB_UI_DATA=1>)
+target_include_directories(SharedCode
+    INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/gui
+    ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
+target_link_libraries(SharedCode
+    INTERFACE
+    juce_audio_utils
+    juce_audio_processors
+    juce_dsp
+    juce_gui_basics
+    juce_gui_extra
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags)
+
+# SharedCodeCore: processor + engine only (no GUI, no web browser)
+add_library(SharedCodeCore INTERFACE)
+target_sources(SharedCodeCore INTERFACE
+    ${EngineFiles}
+    ${ProcessFiles})
+target_compile_definitions(SharedCodeCore
+    INTERFACE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_WIN_WEBVIEW2=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
+    VERSION="${CURRENT_VERSION}"
+    PRODUCT_NAME_WITHOUT_VERSION="laforet")
+target_include_directories(SharedCodeCore
+    INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
+target_link_libraries(SharedCodeCore
+    INTERFACE
+    juce_audio_utils
+    juce_audio_processors
+    juce_dsp
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags)
 
 # Web UI binary data
 set(WEB_UI_DIST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/gui/web/dist")
@@ -75,44 +126,6 @@ if(EXISTS "${WEB_UI_DIST_DIR}/index.html")
     set(HAS_WEB_UI TRUE)
 endif()
 
-target_compile_definitions(SharedCode
-    INTERFACE
-    JUCE_WEB_BROWSER=1
-    JUCE_USE_WIN_WEBVIEW2=1
-    JUCE_USE_CURL=0
-    JUCE_VST3_CAN_REPLACE_VST2=0
-    CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
-    VERSION="${CURRENT_VERSION}"
-    PRODUCT_NAME_WITHOUT_VERSION="laforet"
-    $<$<BOOL:${HAS_WEB_UI}>:HAS_WEB_UI_DATA=1>)
-
-target_include_directories(SharedCode
-    INTERFACE
-    ${CMAKE_CURRENT_SOURCE_DIR}/engine
-    ${CMAKE_CURRENT_SOURCE_DIR}/gui
-    ${CMAKE_CURRENT_SOURCE_DIR}/pluginprocess)
-
-target_link_libraries(SharedCode
-    INTERFACE
-    juce_audio_utils
-    juce_audio_processors
-    juce_dsp
-    juce_gui_basics
-    juce_gui_extra
-    juce::juce_recommended_config_flags
-    juce::juce_recommended_lto_flags
-    juce::juce_recommended_warning_flags)
-
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0)
-    pkg_check_modules(WEBKIT IMPORTED_TARGET webkit2gtk-4.1)
-    target_link_libraries(SharedCode INTERFACE PkgConfig::GTK3)
-    if(WEBKIT_FOUND)
-        target_link_libraries(SharedCode INTERFACE PkgConfig::WEBKIT)
-    endif()
-endif()
-
 if(HAS_WEB_UI)
     target_link_libraries(SharedCode INTERFACE WebUIData)
 endif()
@@ -122,14 +135,14 @@ target_link_libraries("${PROJECT_NAME}" PRIVATE SharedCode)
 enable_testing()
 
 add_executable(Tests tests/PluginBasicsTest.cpp tests/PluginDSPTest.cpp)
-target_link_libraries(Tests PRIVATE Catch2::Catch2WithMain SharedCode "${PROJECT_NAME}")
+target_link_libraries(Tests PRIVATE Catch2::Catch2WithMain SharedCodeCore "${PROJECT_NAME}")
 
 include(CTest)
 include(Catch)
 catch_discover_tests(Tests)
 
 add_executable(Benchmarks benchmarks/PluginBenchmark.cpp)
-target_link_libraries(Benchmarks PRIVATE Catch2::Catch2WithMain SharedCode "${PROJECT_NAME}")
+target_link_libraries(Benchmarks PRIVATE Catch2::Catch2WithMain SharedCodeCore "${PROJECT_NAME}")
 catch_discover_tests(Benchmarks)
 
 set(ENV_FILE "${CMAKE_CURRENT_SOURCE_DIR}/.env")
