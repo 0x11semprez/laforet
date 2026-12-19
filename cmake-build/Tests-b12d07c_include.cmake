@@ -1,0 +1,5 @@
+if(EXISTS "/home/pupp3tm4st3r/audio/laforet/cmake-build/Tests-b12d07c_tests.cmake")
+  include("/home/pupp3tm4st3r/audio/laforet/cmake-build/Tests-b12d07c_tests.cmake")
+else()
+  add_test(Tests_NOT_BUILT-b12d07c Tests_NOT_BUILT-b12d07c)
+endif()

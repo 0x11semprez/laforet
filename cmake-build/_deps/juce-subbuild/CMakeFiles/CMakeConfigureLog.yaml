@@ -1,0 +1,96 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:16 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/home/pupp3tm4st3r/.railway/bin/"
+      - "/home/pupp3tm4st3r/google-cloud-sdk/bin/"
+      - "/home/pupp3tm4st3r/.local/share/mise/installs/bun/latest/bin/"
+      - "/home/pupp3tm4st3r/.local/share/mise/installs/go/1.27.5/bin/"
+      - "/home/pupp3tm4st3r/.local/share/mise/installs/java/temurin-21.0.12+101.0.LTS/bin/"
+      - "/home/pupp3tm4st3r/.local/share/mise/installs/node/26.13.0/bin/"
+      - "/home/pupp3tm4st3r/.local/share/mise/shims/"
+      - "/home/pupp3tm4st3r/.local/bin/"
+      - "/usr/share/omarchy/bin/"
+      - "/home/pupp3tm4st3r/.cargo/bin/"
+      - "/home/pupp3tm4st3r/.local/state/omarchy/agent-accounts/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/pupp3tm4st3r/.local/share/flatpak/exports/bin/"
+      - "/usr/lib/jvm/default/bin/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+      - "/home/pupp3tm4st3r/.foundry/bin/"
+      - "/home/pupp3tm4st3r/.nargo/bin/"
+      - "/usr/local/go/bin/"
+      - "/home/pupp3tm4st3r/.go/bin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pupp3tm4st3r/.railway/bin/uname"
+      - "/home/pupp3tm4st3r/google-cloud-sdk/bin/uname"
+      - "/home/pupp3tm4st3r/.local/share/mise/installs/bun/latest/bin/uname"
+      - "/home/pupp3tm4st3r/.local/share/mise/installs/go/1.27.5/bin/uname"
+      - "/home/pupp3tm4st3r/.local/share/mise/installs/java/temurin-21.0.12+101.0.LTS/bin/uname"
+      - "/home/pupp3tm4st3r/.local/share/mise/installs/node/26.13.0/bin/uname"
+      - "/home/pupp3tm4st3r/.local/share/mise/shims/uname"
+      - "/home/pupp3tm4st3r/.local/bin/uname"
+      - "/usr/share/omarchy/bin/uname"
+      - "/home/pupp3tm4st3r/.cargo/bin/uname"
+      - "/home/pupp3tm4st3r/.local/state/omarchy/agent-accounts/bin/uname"
+      - "/usr/local/sbin/uname"
+      - "/usr/local/bin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/home/pupp3tm4st3r/.railway/bin"
+        - "/home/pupp3tm4st3r/google-cloud-sdk/bin"
+        - "/home/pupp3tm4st3r/.local/share/mise/installs/bun/latest/bin"
+        - "/home/pupp3tm4st3r/.local/share/mise/installs/go/1.27.5/bin"
+        - "/home/pupp3tm4st3r/.local/share/mise/installs/java/temurin-21.0.12+101.0.LTS/bin"
+        - "/home/pupp3tm4st3r/.local/share/mise/installs/node/26.13.0/bin"
+        - "/home/pupp3tm4st3r/.local/share/mise/shims"
+        - "/home/pupp3tm4st3r/.local/bin"
+        - "/usr/share/omarchy/bin"
+        - "/home/pupp3tm4st3r/.cargo/bin"
+        - "/usr/share/omarchy/bin"
+        - "/home/pupp3tm4st3r/.local/state/omarchy/agent-accounts/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/pupp3tm4st3r/.local/bin"
+        - "/home/pupp3tm4st3r/.local/share/flatpak/exports/bin"
+        - "/usr/lib/jvm/default/bin"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+        - "/home/pupp3tm4st3r/.foundry/bin"
+        - "/home/pupp3tm4st3r/.nargo/bin"
+        - "/usr/local/go/bin"
+        - "/home/pupp3tm4st3r/.go/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:220 (message)"
+      - "CMakeLists.txt:16 (project)"
+    message: |
+      The system is: Linux - 7.3.6-17-omarchy - x86_64
+...

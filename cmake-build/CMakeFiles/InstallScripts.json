@@ -1,0 +1,13 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/pupp3tm4st3r/audio/laforet/cmake-build/cmake_install.cmake",
+		"/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/juce-build/cmake_install.cmake",
+		"/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/juce-build/modules/cmake_install.cmake",
+		"/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/juce-build/extras/Build/cmake_install.cmake",
+		"/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/juce-build/extras/Build/juceaide/cmake_install.cmake",
+		"/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/catch2-build/cmake_install.cmake",
+		"/home/pupp3tm4st3r/audio/laforet/cmake-build/_deps/catch2-build/src/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -1,0 +1,46 @@
+.plugin-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 32px;
+}
+
+.plugin-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #333;
+}
+
+.gain-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.gain-label {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #666;
+}
+
+.gain-slider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  appearance: slider-vertical;
+  width: 32px;
+  height: 180px;
+  accent-color: #4a9e4a;
+  cursor: pointer;
+}
+
+.gain-value {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #444;
+}
