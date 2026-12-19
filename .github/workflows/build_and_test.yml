@@ -37,7 +37,7 @@ jobs:
             pluginval-binary: pluginval.app/Contents/MacOS/pluginval
           - name: Windows
             os: windows-latest
-            extra-flags: -G Ninja -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl
+            extra-flags: -G Ninja
             pluginval-binary: ./pluginval.exe
 
     steps:
