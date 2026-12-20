@@ -118,7 +118,7 @@ set(TEST_INCLUDES
 
 add_executable(Tests tests/PluginBasicsTest.cpp tests/PluginDSPTest.cpp)
 target_link_libraries(Tests PRIVATE Catch2::Catch2WithMain "${PROJECT_NAME}")
-target_include_directories(Tests PRIVATE ${TEST_INCLUDES})
+target_include_directories(Tests PRIVATE ${TEST_INCLUDES} ${juce_SOURCE_DIR}/modules)
 
 include(CTest)
 include(Catch)
@@ -126,7 +126,7 @@ catch_discover_tests(Tests)
 
 add_executable(Benchmarks benchmarks/PluginBenchmark.cpp)
 target_link_libraries(Benchmarks PRIVATE Catch2::Catch2WithMain "${PROJECT_NAME}")
-target_include_directories(Benchmarks PRIVATE ${TEST_INCLUDES})
+target_include_directories(Benchmarks PRIVATE ${TEST_INCLUDES} ${juce_SOURCE_DIR}/modules)
 catch_discover_tests(Benchmarks)
 
 set(ENV_FILE "${CMAKE_CURRENT_SOURCE_DIR}/.env")
