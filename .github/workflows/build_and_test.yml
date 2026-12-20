@@ -64,7 +64,9 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           nuget install Microsoft.Web.WebView2 -Version 1.0.2792.45 -OutputDirectory "${{ github.workspace }}/webview2"
-          echo "EXTRA_CMAKE_ARGS=-DJUCE_WEBVIEW2_PACKAGE_LOCATION=${{ github.workspace }}/webview2" >> $GITHUB_ENV
+          WV2_DIR="${{ github.workspace }}/webview2"
+          WV2_DIR="${WV2_DIR//\\//}"
+          echo "EXTRA_CMAKE_ARGS=-DJUCE_WEBVIEW2_PACKAGE_LOCATION=${WV2_DIR}" >> "$GITHUB_ENV"
 
       - name: Install macOS deps
         if: runner.os == 'macOS'
