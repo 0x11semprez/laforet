@@ -60,6 +60,12 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install ninja
 
+      - name: Install macOS deps
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - uses: actions/checkout@v4
+
       - name: Install WebView2 SDK (Windows)
         if: runner.os == 'Windows'
         run: |
@@ -67,12 +73,6 @@ jobs:
           WV2_DIR="${{ github.workspace }}/webview2"
           WV2_DIR="${WV2_DIR//\\//}"
           echo "EXTRA_CMAKE_ARGS=-DJUCE_WEBVIEW2_PACKAGE_LOCATION=${WV2_DIR}" >> "$GITHUB_ENV"
-
-      - name: Install macOS deps
-        if: runner.os == 'macOS'
-        run: brew install ninja
-
-      - uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
