@@ -108,6 +108,14 @@ endif()
 
 target_link_libraries("${PROJECT_NAME}" PRIVATE SharedCode)
 
+if(WIN32)
+    list(APPEND CMAKE_MODULE_PATH "${juce_SOURCE_DIR}/extras/Build/CMake")
+    find_package(WebView2 QUIET)
+    if(WebView2_FOUND)
+        target_include_directories("${PROJECT_NAME}" PRIVATE ${WebView2_INCLUDE_DIRS})
+    endif()
+endif()
+
 # Tests and benchmarks link only the plugin target (no JUCE module re-compilation)
 enable_testing()
 
